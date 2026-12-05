@@ -29,18 +29,30 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // 导航背景随滚动位置与明暗主题变化（切换主题时也要重新计算，否则滚动后切换会残留旧颜色）
+    const navbar = document.getElementById('navbar');
+    function updateNavBg() {
+        if (!navbar) return;
+        if (window.scrollY > 50) {
+            navbar.classList.replace('border-transparent', 'border-[#F2E3D5]');
+            navbar.classList.add('dark:border-[#4A3326]');
+            navbar.style.backgroundColor = document.documentElement.classList.contains('dark') ? 'rgba(44, 30, 22, 0.85)' : 'rgba(255, 249, 242, 0.85)';
+        } else {
+            navbar.classList.replace('border-[#F2E3D5]', 'border-transparent');
+            navbar.classList.remove('dark:border-[#4A3326]');
+            navbar.style.backgroundColor = 'transparent';
+        }
+    }
+
     // 2. 明暗主题切换逻辑
     const themeToggleBtns = [document.getElementById('theme-toggle'), document.getElementById('theme-toggle-mobile')];
     const htmlElement = document.documentElement;
 
-    const applyTheme = (isDark) => {
-        if (isDark) {
-            htmlElement.classList.add('dark');
-            localStorage.theme = 'dark';
-        } else {
-            htmlElement.classList.remove('dark');
-            localStorage.theme = 'light';
-        }
+    // persist 只在用户手动切换时写入，否则首次访问就会把系统偏好“锁死”在 localStorage 里
+    const applyTheme = (isDark, persist = false) => {
+        htmlElement.classList.toggle('dark', isDark);
+        if (persist) localStorage.theme = isDark ? 'dark' : 'light';
+        updateNavBg();
     };
 
     if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -52,29 +64,21 @@ document.addEventListener('DOMContentLoaded', () => {
     themeToggleBtns.forEach(btn => {
         if (btn) {
             btn.addEventListener('click', () => {
-                applyTheme(!htmlElement.classList.contains('dark'));
+                applyTheme(!htmlElement.classList.contains('dark'), true);
             });
         }
     });
 
     // 3. 导航栏滚动交互：变色与自动隐藏
-    const navbar = document.getElementById('navbar');
     let lastScrollY = window.scrollY;
 
     if (navbar) {
+        updateNavBg(); // 刷新页面时若已滚动到中部，导航栏也要立即有背景
         window.addEventListener('scroll', () => {
             const currentScrollY = window.scrollY;
 
             // 导航背景变色/模糊 (非顶部区域加深玻璃感)
-            if (currentScrollY > 50) {
-                navbar.classList.replace('border-transparent', 'border-[#F2E3D5]');
-                navbar.classList.add('dark:border-[#4A3326]');
-                navbar.style.backgroundColor = htmlElement.classList.contains('dark') ? 'rgba(44, 30, 22, 0.85)' : 'rgba(255, 249, 242, 0.85)';
-            } else {
-                navbar.classList.replace('border-[#F2E3D5]', 'border-transparent');
-                navbar.classList.remove('dark:border-[#4A3326]');
-                navbar.style.backgroundColor = 'transparent';
-            }
+            updateNavBg();
 
             // 向上滚动显示，向下滚动隐藏
             if (currentScrollY > 200) {

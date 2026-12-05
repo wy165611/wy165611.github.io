@@ -7,6 +7,10 @@
     <meta name="description" content="A warm, vibrant and reassuring portfolio of a frontend architect.">
     <title>DevFolio. | Warmth & Grace</title>
 
+    <script>
+        // 在首屏渲染前应用明暗主题，避免深色模式用户每次打开先闪一下浅色
+        try { if (localStorage.theme === 'dark' || (!('theme' in localStorage) && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch (e) {}
+    </script>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <link rel="stylesheet" href="style.css">
 
@@ -331,7 +335,7 @@
             <div
                 class="mt-32 pt-12 border-t border-warmBorder dark:border-warmDarkBorder flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
                 <div class="flex space-x-8">
-                    <a href="#" class="text-3xl text-warmMuted hover:text-warmAccent transition-colors"><i
+                    <a href="https://github.com/wy165611" target="_blank" rel="noopener" aria-label="GitHub" class="text-3xl text-warmMuted hover:text-warmAccent transition-colors"><i
                             class="ph-fill ph-github-logo"></i></a>
                     <a href="#" class="text-3xl text-warmMuted hover:text-warmAccent transition-colors"><i
                             class="ph-fill ph-linkedin-logo"></i></a>
