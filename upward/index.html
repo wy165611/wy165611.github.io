@@ -129,7 +129,109 @@ img[hidden]{display:none}
  .day .d span{display:block}
  .timer button{border-radius:9px}
 }
-</style></head><body><div id="saveWarn" role="alert" hidden>无法写入本地记录，请在「我的记录」导出备份。</div><div class="shell"><header><div class="brand"><div class="logo">↗</div><div>向上<div class="sub">12 WEEK TRAINING JOURNAL</div></div></div><nav class="nav" aria-label="页面"><button data-tab="plan" class="active">训练计划</button><button data-tab="posture">肩背专项</button><button data-tab="library">动作库</button><button data-tab="records">我的记录</button></nav></header><section class="hero"><div><div class="eyebrow">PERSONAL TRAINING / 01</div><h1>练出力量，<br>舒展你的肩背。</h1><p>12 周健身房计划 · 肩背训练 · 全身塑形</p><div class="chips"><span class="chip">12 周 · 44 课</span><span class="chip">新手友好</span></div></div><div class="progress-card"><div class="muted">力量训练总进度</div><div><span class="number" id="total">0</span> <span class="muted">/ 44 次</span></div><div class="bar"><span id="progress" style="width:0%"></span></div><div id="phaseText" class="muted">第 1 周 · 基础适应期</div><p class="muted">以力量、体态和恢复为目标，不必刻意减重。</p></div></section><main id="plan"><section class="section"><div class="section-head"><h2>01 / 选择训练阶段</h2><label class="muted">开始日期 <input type="date" id="start" style="border:1px solid var(--line);border-radius:8px;padding:5px;max-width:135px"></label></div><div class="phases" id="phases"></div><div class="weeks" id="weeks"></div></section><section class="section"><div class="section-head"><h2 id="weekTitle">第 1 周</h2><div class="actions"><button id="prev" aria-label="上一周">←</button><button id="next" aria-label="下一周">→</button></div></div><div class="daygrid" id="days"></div></section><section class="section panel" id="workout"></section><div class="timer"><div><span class="muted" style="color:#cbd9ce">组间休息</span> <strong id="clock">01:30</strong></div><div class="actions"><button data-time="60">60秒</button><button data-time="90">90秒</button><button data-time="120">120秒</button><button id="timerToggle">开始</button><button id="timerReset">重置</button></div></div></main><main id="posture" class="hidden"><section class="section panel"><h2>肩背专项 · 8–12 分钟</h2><p>每周 4–6 天，轻柔、无痛、自然呼吸。不必全天刻意夹肩胛。</p><div class="exercise-grid" id="postureCards"></div><p class="footnote">久坐每 30–60 分钟起来活动。若出现肩颈疼痛、手臂麻木或明显不对称，请先接受专业评估。</p></section></main><main id="library" class="hidden"><section class="section"><div class="section-head"><h2>动作库 · 28 项</h2><input id="search" class="search" aria-label="搜索动作、器械、部位" placeholder="搜索动作、器械、部位"></div><div class="exercise-grid" id="libraryCards"></div></section></main><main id="records" class="hidden"><section class="section two"><div class="panel"><h2>训练记录</h2><div id="log"></div><div class="actions"><button id="export">导出 JSON 备份</button><button id="restore">恢复备份</button><input type="file" id="backup" accept=".json,application/json" hidden><button id="reset">清空本地记录</button></div></div><div class="panel"><h2>每月变化</h2><p class="muted">记录力量、活动舒适度和体态，围度与体重可选。</p><div id="measure"></div></div></section><section class="section panel"><h2>饮食与恢复</h2><p>蛋白质每天约 80–95g，正常吃三餐，按需加餐；主食和脂肪都不要刻意限制。保证 7–9 小时睡眠。饮水随活动与出汗调整。</p><p>不必空腹有氧、追求力竭或购买燃脂产品。持续疲劳、头晕、月经异常时应降低训练负荷并咨询专业人士。</p></section></main><footer>训练计划为一般健康成年新手设计，未进行线下体态或伤病评估。插图由 AI 生成，器械和关节细节可能有偏差；可通过 <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noreferrer">ACE 动作库</a> 核对动作或请教现场教练。数据保存在当前浏览器，非云同步。</footer></div><dialog id="viewer" aria-labelledby="viewName"><div class="section-head"><h2 id="viewName"></h2><form method="dialog"><button>关闭 ×</button></form></div><div id="viewBody"></div></dialog><script>
+</style></head><body><style>
+#cloud{font:14px/1.5 system-ui,sans-serif;position:relative;z-index:4;color:#214437;background:#eef6f0;border-bottom:1px solid #c3d9ce;padding:8px 4%;text-align:left}
+#cloud summary{cursor:pointer;padding:5px;list-style:auto;color:#214437}
+#cloud form,#cloud .controls{max-width:560px;margin:8px auto;display:flex;flex-wrap:wrap;gap:8px}
+#cloud input,#cloud button{font:inherit;font-size:16px;padding:9px;border:1px solid #88ab99;border-radius:10px;min-height:44px;color:#173e30;background:white;cursor:pointer}
+#cloud input{width:100%;cursor:text}#cloud button[type=submit]{background:#245c46;color:white}
+#cloud [hidden]{display:none!important}#cloud small{display:block;width:100%;color:#345844;line-height:1.6}
+</style>
+<details id="cloud"><summary>云同步 · <span id="cStatus" aria-live="polite">仅本机，点此登录</span></summary>
+<form id="cForm"><small>本站账号独立。首次使用请注册并验证邮箱，再回这里登录。旧记录需要在登录后手动导入。</small>
+<input aria-label="邮箱" type="email" autocomplete="email" required placeholder="邮箱">
+<input aria-label="密码" type="password" autocomplete="current-password" minlength="8" required placeholder="密码（至少 8 位）">
+<button type="submit">登录</button><button type="submit" value="signup">注册</button></form>
+<div id="cPanel" class="controls" hidden><small id="cEmail"></small><button id="cSync">立即同步</button><button id="cImport">导入本机记录</button><button id="cExit">退出登录</button><small>登录后自动同步，离线修改将在下次联网打开时提交。退出后恢复未登录时的本机记录。请勿在公用设备保存登录。</small></div>
+<div class="controls" id="cConflict" hidden><small>云端和本机均有修改，已暂停自动同步。请确认要保留的一份。</small><button id="cRemote">保留云端</button><button id="cLocal">保留本机</button></div></details>
+<script>
+const journal=(()=>{
+const base="https://fkanvxpadjrnxqijiejg.supabase.co",apiKey="sb_publishable_Fa_kl8fvD02k3FtPW8ySow_gR5DoCry",table="upward_journal",guest="upward-v1",prefix=guest+":sync:",auth=prefix+"login"
+const el=id=>document.getElementById("c"+id),note=s=>el("Status").textContent=s,form=el("Form")
+let sess
+try{sess=JSON.parse(localStorage.getItem(auth))}catch{}
+if(location.hash.includes("access_token=")){history.replaceState(null,"",location.pathname);note("邮箱已验证，请登录");document.getElementById("cloud").open=true}
+const uid=sess?.user?.id,key=uid?prefix+uid:guest,meta=key+":base"
+let timer,busy=false,conflict=false,ready=!uid,other=false
+function account(){return !other&&JSON.parse(localStorage.getItem(auth)||"null")?.user?.id===uid}
+function read(){return localStorage.getItem(key)}
+async function request(path,method="GET",body,token){
+ const headers={apikey:apiKey,"Content-Type":"application/json"}
+ if(token){headers.Authorization="Bearer "+token;headers.Prefer="return=representation"}
+ const res=await fetch(base+path,{method,headers,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(18000)})
+ const data=await res.json()
+ if(!res.ok)throw Object.assign(new Error(),{status:res.status})
+ return data
+}
+form.hidden=!!uid;el("Panel").hidden=!uid
+form.onsubmit=async e=>{
+ e.preventDefault();if(busy)return;busy=true;note("正在连接…")
+ const reg=e.submitter?.value==="signup"
+ try{
+ const a=await request("/auth/v1/"+(reg?"signup":"token?grant_type=password"),"POST",{email:form.elements[0].value.trim(),password:form.elements[1].value})
+ if(!a.access_token){note("请查收验证邮件，验证后登录");return}
+ localStorage.setItem(auth,JSON.stringify(a));location.reload()
+ }catch(err){note(err.status===429?"请求过于频繁，稍后再试":reg?"注册失败，请检查邮箱和密码":"登录失败，请检查网络、密码和邮箱验证状态")}finally{busy=false}
+}
+function hold(){conflict=true;el("Conflict").hidden=false;document.getElementById("cloud").open=true;note("记录冲突，请选择")}
+function changed(){
+ if(!uid)return
+ note(conflict?"记录冲突，请选择":"本机已保存 · 待同步")
+ clearTimeout(timer);timer=setTimeout(()=>sync(),900)
+}
+async function sync(choice){
+ if(!uid||busy||other||(conflict&&!choice))return
+ busy=true;note("同步中…")
+ try{
+ if(!account())return
+ const login=JSON.parse(localStorage.getItem(auth))
+ if(login.expires_at<Date.now()/1000+90){
+ const refreshed=await request("/auth/v1/token?grant_type=refresh_token","POST",{refresh_token:login.refresh_token})
+ if(!account()||refreshed.user.id!==uid)return
+ localStorage.setItem(auth,JSON.stringify(refreshed));sess=refreshed
+ }else sess=login
+ const endpoint="/rest/v1/"+table+"?owner=eq."+encodeURIComponent(uid)
+ const [row]=await request(endpoint,"GET",null,sess.access_token)
+ if(!account())return
+ const raw=read(),prev=JSON.parse(localStorage.getItem(meta)||"null"),remote=row?JSON.stringify(row.payload):null
+ if(choice&&conflict&&row?.rev!==lastRev){lastRev=row?.rev;hold();return}
+ lastRev=row?.rev
+ if(row&&raw!==remote&&raw!==null&&prev?.raw!==raw&&prev?.rev!==row.rev&&!choice){hold();return}
+ if(row&&(choice==="remote"||(!choice&&(raw===null||prev?.raw===raw&&row.rev!==prev.rev)))){
+ if(raw!==remote){localStorage.setItem(key,remote);localStorage.setItem(meta,JSON.stringify({raw:remote,rev:row.rev}));location.reload();return}
+ }
+ let rev=row?.rev
+ if(raw!==null&&raw!==remote&&(choice==="local"||!row||prev?.raw!==raw)){
+ const next=crypto.randomUUID()
+ const result=await request(row?endpoint+"&rev=eq."+row.rev:"/rest/v1/"+table,row?"PATCH":"POST",{owner:uid,payload:JSON.parse(raw),rev:next,saved_at:new Date().toISOString()},sess.access_token)
+ if(!result.length){hold();return}
+ rev=next
+ }
+ localStorage.setItem(meta,JSON.stringify({raw,rev}));ready=true;conflict=false;el("Conflict").hidden=true
+ if(raw!==read())changed();else note("已同步 · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}))
+ }catch(err){note([400,401,403].includes(err.status)?"请退出并重新登录 · 本机记录保留":"未同步 · 将自动重试")}
+ finally{busy=false}
+}
+let lastRev
+el("Sync").onclick=()=>sync()
+el("Exit").onclick=()=>{if(confirm("退出并切换回原本机记录？账号缓存仍保留在此浏览器。")){other=true;localStorage.removeItem(auth);location.reload()}}
+el("Import").onclick=()=>{
+ const raw=localStorage.getItem(guest)
+ if(!raw)return alert("此浏览器没有本站的未登录记录。")
+ if(!ready||busy||conflict)return alert("请等同步成功并解决冲突后再导入。")
+ if(confirm("用本浏览器未登录时的记录替换当前账号记录并同步到云端？")){localStorage.setItem(key,raw);location.reload()}
+}
+for(const choice of ["Local","Remote"])el(choice).onclick=()=>{if(confirm("确认用所选记录覆盖另一份？"))sync(choice.toLowerCase())}
+if(uid){
+ el("Email").textContent=sess.user.email
+ addEventListener("online",()=>sync());addEventListener("focus",()=>sync())
+ setInterval(()=>{if(!document.hidden)sync()},45000)
+ setTimeout(()=>sync(),0)
+}
+addEventListener("storage",e=>{if(e.key===auth&&!account()||e.key===key){other=true;location.reload()}})
+return {key,changed}
+})()
+</script><div id="saveWarn" role="alert" hidden>无法写入本地记录，请在「我的记录」导出备份。</div><div class="shell"><header><div class="brand"><div class="logo">↗</div><div>向上<div class="sub">12 WEEK TRAINING JOURNAL</div></div></div><nav class="nav" aria-label="页面"><button data-tab="plan" class="active">训练计划</button><button data-tab="posture">肩背专项</button><button data-tab="library">动作库</button><button data-tab="records">我的记录</button></nav></header><section class="hero"><div><div class="eyebrow">PERSONAL TRAINING / 01</div><h1>练出力量，<br>舒展你的肩背。</h1><p>12 周健身房计划 · 肩背训练 · 全身塑形</p><div class="chips"><span class="chip">12 周 · 44 课</span><span class="chip">新手友好</span></div></div><div class="progress-card"><div class="muted">力量训练总进度</div><div><span class="number" id="total">0</span> <span class="muted">/ 44 次</span></div><div class="bar"><span id="progress" style="width:0%"></span></div><div id="phaseText" class="muted">第 1 周 · 基础适应期</div><p class="muted">以力量、体态和恢复为目标，不必刻意减重。</p></div></section><main id="plan"><section class="section"><div class="section-head"><h2>01 / 选择训练阶段</h2><label class="muted">开始日期 <input type="date" id="start" style="border:1px solid var(--line);border-radius:8px;padding:5px;max-width:135px"></label></div><div class="phases" id="phases"></div><div class="weeks" id="weeks"></div></section><section class="section"><div class="section-head"><h2 id="weekTitle">第 1 周</h2><div class="actions"><button id="prev" aria-label="上一周">←</button><button id="next" aria-label="下一周">→</button></div></div><div class="daygrid" id="days"></div></section><section class="section panel" id="workout"></section><div class="timer"><div><span class="muted" style="color:#cbd9ce">组间休息</span> <strong id="clock">01:30</strong></div><div class="actions"><button data-time="60">60秒</button><button data-time="90">90秒</button><button data-time="120">120秒</button><button id="timerToggle">开始</button><button id="timerReset">重置</button></div></div></main><main id="posture" class="hidden"><section class="section panel"><h2>肩背专项 · 8–12 分钟</h2><p>每周 4–6 天，轻柔、无痛、自然呼吸。不必全天刻意夹肩胛。</p><div class="exercise-grid" id="postureCards"></div><p class="footnote">久坐每 30–60 分钟起来活动。若出现肩颈疼痛、手臂麻木或明显不对称，请先接受专业评估。</p></section></main><main id="library" class="hidden"><section class="section"><div class="section-head"><h2>动作库 · 28 项</h2><input id="search" class="search" aria-label="搜索动作、器械、部位" placeholder="搜索动作、器械、部位"></div><div class="exercise-grid" id="libraryCards"></div></section></main><main id="records" class="hidden"><section class="section two"><div class="panel"><h2>训练记录</h2><div id="log"></div><div class="actions"><button id="export">导出 JSON 备份</button><button id="restore">恢复备份</button><input type="file" id="backup" accept=".json,application/json" hidden><button id="reset">清空本地记录</button></div></div><div class="panel"><h2>每月变化</h2><p class="muted">记录力量、活动舒适度和体态，围度与体重可选。</p><div id="measure"></div></div></section><section class="section panel"><h2>饮食与恢复</h2><p>蛋白质每天约 80–95g，正常吃三餐，按需加餐；主食和脂肪都不要刻意限制。保证 7–9 小时睡眠。饮水随活动与出汗调整。</p><p>不必空腹有氧、追求力竭或购买燃脂产品。持续疲劳、头晕、月经异常时应降低训练负荷并咨询专业人士。</p></section></main><footer>训练计划为一般健康成年新手设计，未进行线下体态或伤病评估。插图由 AI 生成，器械和关节细节可能有偏差；可通过 <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noreferrer">ACE 动作库</a> 核对动作或请教现场教练。未登录时仅保存在本机，登录后同步到本站独立数据库。</footer></div><dialog id="viewer" aria-labelledby="viewName"><div class="section-head"><h2 id="viewName"></h2><form method="dialog"><button>关闭 ×</button></form></div><div id="viewBody"></div></dialog><script>
 // id, 名称, 部位, 器械/起步, 次数, 正式组数, 动作要领, 图示类型
 const E={}; function add(id,n,part,weight,reps,sets,tip,pose){E[id]={id,n,part,weight,reps,sets,tip,pose}}
 add('row','坐姿划船','上背','5–10 kg','12次',3,'坐稳，手肘向后拉；肩胛自然移动，避免后仰借力。','row');
@@ -229,12 +331,12 @@ function amount(id,key){
  let unit=id==="chin"?"次":E[id].reps.includes('分钟')?'分钟':E[id].reps.includes('秒')?'秒':'次'
  return `<label class="weight">实际${E[id].reps.includes('每侧')?'每侧':''}${unit==='次'?'次数':'时长'} <input data-amount="${id}" value="${esc(state.amounts[key])}" placeholder="${unit==="次"?"10/12":unit==="分钟"?"15":"20/30"}" maxlength="50"> ${unit}（各组用 / 分隔）</label>`
 }
-const $=id=>document.getElementById(id);let state={done:{},amounts:{},sets:{},weights:{},measure:{},start:''};try{const old=JSON.parse(localStorage.getItem('upward-v1')||'null');if(old){
+const $=id=>document.getElementById(id);let state={done:{},amounts:{},sets:{},weights:{},measure:{},start:''};try{const old=JSON.parse(localStorage.getItem(journal.key)||'null');if(old){
  for(const key of ['sets','weights','amounts','measure','done'])if(old[key]&&(typeof old[key]!=='object'||Array.isArray(old[key])))throw Error()
  for(const arr of Object.values(old.sets||{}))if(!Array.isArray(arr))throw Error()
  for(const key of ['sets','weights','amounts','measure','done'])if(old[key])state[key]=old[key]
  state.start=typeof old.start==='string'&&Number.isFinite(Date.parse(old.start))?old.start:''
-}}catch(e){$('saveWarn').hidden=false;$('saveWarn').textContent='未能读取旧记录，请检查浏览器存储权限或导入备份。'} function save(){try{localStorage.setItem('upward-v1',JSON.stringify(state));$('saveWarn').hidden=true}catch(e){$('saveWarn').hidden=false}}let week=1,day=0,tab='plan'
+}}catch(e){$('saveWarn').hidden=false;$('saveWarn').textContent='未能读取旧记录，请检查浏览器存储权限或导入备份。'} function save(){try{localStorage.setItem(journal.key,JSON.stringify(state));journal.changed();$('saveWarn').hidden=true}catch(e){$('saveWarn').hidden=false}}let week=1,day=0,tab='plan'
 try{
  const [w,d]=(localStorage.getItem('upward-view')||'').split('-').map(Number)
  if(Number.isInteger(w)&&w>=1&&w<=12&&Number.isInteger(d)&&d>=0&&d<7){week=w;day=d}
